@@ -1,0 +1,123 @@
+def count_words(text):
+    # Clean the text: keep letters and spaces, convert to lowercase
+    cleaned = ""
+
+    for char in text:
+        if char.isalpha() or char == " ":
+            cleaned += char.lower()
+        else:
+            cleaned += " "
+
+    # Split into words
+    words = cleaned.split()
+
+    # Count frequencies
+    frequency = {}
+
+    for word in words:
+        if word in frequency:
+            frequency[word] += 1
+        else:
+            frequency[word] = 1
+
+    return frequency
+
+
+def display_results(frequency):
+    if not frequency:
+        print("No words found!")
+        return
+
+    sorted_words = sorted(
+        frequency.items(),
+        key=lambda x: x[1],
+        reverse=True
+    )
+
+    print("\n" + "=" * 40)
+    print(f"{'WORD':<20} {'COUNT':>10}")
+    print("=" * 40)
+
+    for word, count in sorted_words:
+        print(f"{word:<20} {count:>10}")
+
+    print("=" * 40)
+    print(f"Total unique words: {len(frequency)}")
+    print(f"Total words: {sum(frequency.values())}")
+
+
+def get_top_n(frequency, n=5):
+    sorted_words = sorted(
+        frequency.items(),
+        key=lambda x: x[1],
+        reverse=True
+    )
+    return sorted_words[:n]
+
+
+def main():
+    print("WORD FREQUENCY COUNTER")
+    print("-" * 30)
+    print("1. Type / paste text manually")
+    print("2. Read from a text file")
+
+    choice = input("Enter your choice (1 or 2): ")
+
+    text = ""
+
+    if choice == "1":
+        print("\nEnter text (press Enter on a blank line to finish):")
+
+        lines = []
+
+        while True:
+            line = input()
+
+            if line == "":
+                break
+
+            lines.append(line)
+
+        text = " ".join(lines)
+
+    elif choice == "2":
+        filename = input("Enter file name: ")
+
+        try:
+            with open(filename, "r", encoding="utf-8") as file:
+                text = file.read()
+
+        except FileNotFoundError:
+            print("Error: File not found!")
+            return
+
+    else:
+        print("Invalid choice!")
+        return
+
+    if not text.strip():
+        print("No text provided!")
+        return
+
+    frequency = count_words(text)
+
+    display_results(frequency)
+
+    print("\nTop 5 Most Frequent Words:")
+    top5 = get_top_n(frequency, 5)
+
+    for rank, (word, count) in enumerate(top5, start=1):
+        print(f"{rank}. {word} - {count}")
+
+    search = input("\nEnter a word to search: ").lower()
+
+    count = frequency.get(search, 0)
+
+    if count:
+        print(f"'{search}' appears {count} time(s).")
+    else:
+        print(f"'{search}' was not found in the text.")
+
+
+if __name__ == "__main__":
+    main()
